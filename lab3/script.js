@@ -7,11 +7,14 @@ const PADDLE_HEIGHT = 20;
 const PADDLE_Y_OFFSET = GAME_AREA_HEIGHT - PADDLE_HEIGHT - 10;
 const PADDLE_X_OFFSET = GAME_AREA_WIDTH / 2 - PADDLE_WIDTH / 2;
 
-const BALL_RADIUS = 15;
-const BALL_SPEED = 1;
+const BALL_RADIUS = 10;
+const BALL_SPEED = 2;
+const BALL_MAX_SPEED = 4;
+const CORNER_TOLERANCE = 2;
+const BALL_CORNER_SPEEDUP = 1.1;
 const MAX_BOUNCE_ANGLE = Math.PI / 3;
-const BALL_START_X = PADDLE_X_OFFSET;
-const BALL_START_Y = PADDLE_Y_OFFSET;
+const BALL_START_X = PADDLE_X_OFFSET + PADDLE_WIDTH / 2;
+const BALL_START_Y = PADDLE_Y_OFFSET - BALL_RADIUS;
 
 const BRICK_ROWS = 5;
 const BRICK_COLUMNS = 10;
@@ -25,6 +28,13 @@ const BRICK_OFFSET_LEFT =
     BRICK_COLUMNS * BRICK_WIDTH -
     (BRICK_COLUMNS - 1) * BRICK_PADDING_HORIZONTAL) /
   2;
+const BRICK_COLORS = [
+  "rgb(153, 51, 0)",
+  "rgb(255, 0, 0)",
+  "rgb(255, 153, 204)",
+  "rgb(0, 255, 0)",
+  "rgb(255, 255, 153)",
+];
 
 class Paddle {
   constructor(pos_x, pos_y, width, height, speed) {
@@ -36,10 +46,14 @@ class Paddle {
   }
 
   draw(ctx) {
-    ctx.fillStyle = "red";
+    ctx.save();
+    ctx.fillStyle = "white";
     ctx.strokeStyle = "black";
+    ctx.shadowColor = "white";
+    ctx.shadowBlur = 5;
     ctx.fillRect(this.pos_x, this.pos_y, this.width, this.height);
     ctx.strokeRect(this.pos_x, this.pos_y, this.width, this.height);
+    ctx.restore();
   }
 
   move(direction, game_area_width) {
@@ -55,22 +69,26 @@ class Paddle {
 }
 
 class Ball {
-  constructor(pos_x, pos_y, speed_x, speed_y, radius, color) {
+  constructor(pos_x, pos_y, speed_x, speed_y, radius) {
     this.pos_x = pos_x;
     this.pos_y = pos_y;
     this.speed_x = speed_x;
     this.speed_y = speed_y;
     this.radius = radius;
-    this.color = color;
   }
 
   draw(ctx) {
     ctx.save();
     ctx.translate(this.pos_x, this.pos_y);
-    ctx.fillStyle = this.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = "white";
+    ctx.shadowColor = "white";
+    ctx.shadowBlur = 5;
+    ctx.fillRect(
+      this.radius * -1,
+      this.radius * -1,
+      this.radius * 2,
+      this.radius * 2,
+    );
     ctx.restore();
   }
 
@@ -98,9 +116,13 @@ class Brick {
 
   draw(ctx) {
     if (!this.is_destroyed) {
+      ctx.save();
       ctx.fillStyle = this.color;
+      ctx.shadowColor = this.color;
+      ctx.shadowBlur = 5;
       ctx.fillRect(this.pos_x, this.pos_y, this.width, this.height);
       ctx.strokeRect(this.pos_x, this.pos_y, this.width, this.height);
+      ctx.restore();
     }
   }
 }
@@ -137,9 +159,9 @@ class Game {
       PADDLE_HEIGHT,
       PADDLE_SPEED,
     );
-    this.running = false;
+    this.state = "ready"; // "ready" | "running" | "paused" | "over"
     this.score = 0;
-    this.high_score = localStorage.getItem("high_score") || 0;
+    this.high_score = Number(localStorage.getItem("high_score")) || 0;
     this.keys = {
       left: false,
       right: false,
@@ -170,10 +192,9 @@ class Game {
     this.ball = new Ball(
       BALL_START_X,
       BALL_START_Y,
-      BALL_SPEED,
+      Math.random() < 0.5 ? BALL_SPEED : -BALL_SPEED,
       -BALL_SPEED,
       BALL_RADIUS,
-      "white",
     );
     this.bricks = [];
     this.create_bricks();
@@ -190,7 +211,6 @@ class Game {
   }
 
   create_bricks() {
-    const colors = ["red", "brown", "pink", "green", "yellow"];
     for (let r = 0; r < BRICK_ROWS; r++) {
       for (let c = 0; c < BRICK_COLUMNS; c++) {
         const brick_x =
@@ -198,7 +218,13 @@ class Game {
         const brick_y =
           r * (BRICK_HEIGHT + BRICK_PADDING_VERTICAL) + BRICK_OFFSET_TOP;
         this.bricks.push(
-          new Brick(brick_x, brick_y, BRICK_WIDTH, BRICK_HEIGHT, colors[r]),
+          new Brick(
+            brick_x,
+            brick_y,
+            BRICK_WIDTH,
+            BRICK_HEIGHT,
+            BRICK_COLORS[r],
+          ),
         );
       }
     }
@@ -252,7 +278,15 @@ class Game {
           this.ball.radius +
           brick.height / 2 -
           Math.abs(this.ball.pos_y - (brick.pos_y + brick.height / 2));
-        if (overlap_x < overlap_y) {
+        if (Math.abs(overlap_x - overlap_y) < CORNER_TOLERANCE) {
+          this.ball.speed_x *= -1;
+          this.ball.speed_y *= -1;
+          const speed = Math.hypot(this.ball.speed_x, this.ball.speed_y);
+          if (speed * BALL_CORNER_SPEEDUP <= BALL_MAX_SPEED) {
+            this.ball.speed_x *= BALL_CORNER_SPEEDUP;
+            this.ball.speed_y *= BALL_CORNER_SPEEDUP;
+          }
+        } else if (overlap_x < overlap_y) {
           this.ball.speed_x *= -1;
         } else {
           this.ball.speed_y *= -1;
@@ -326,10 +360,10 @@ class Game {
       this.paddle.move("right", this.game_area.width);
     }
     this.check_collisions();
-    if (this.score === 50) {
+    if (this.score === BRICK_ROWS * BRICK_COLUMNS) {
       this.stop("CONGRATULATIONS, YOU WIN!");
     }
-    if (this.running) {
+    if (this.state === "running") {
       this.animation_id = requestAnimationFrame(() => this.update());
     }
   }
@@ -340,16 +374,19 @@ class Game {
     this.game_area.ctx.fillStyle = "white";
     this.game_area.ctx.textAlign = "center";
     this.game_area.ctx.textBaseline = "middle";
+    const descent =
+      this.game_area.ctx.measureText("BREAKOUT").actualBoundingBoxDescent;
     this.game_area.ctx.fillText(
       "BREAKOUT",
       this.game_area.width / 2,
       this.game_area.height / 2,
     );
     this.game_area.ctx.font = "bold italic 18px Verdana";
+    this.game_area.ctx.textBaseline = "top";
     this.game_area.ctx.fillText(
       "Press SPACE to begin",
       this.game_area.width / 2,
-      this.game_area.height / 2 + 10 + 36 / 2,
+      this.game_area.height / 2 + descent + 10,
     );
     document.addEventListener("keydown", this.start_handler);
   }
@@ -357,37 +394,40 @@ class Game {
   run() {
     document.removeEventListener("keydown", this.start_handler);
     this.game_area.clear();
-    this.running = true;
+    this.state = "running";
     this.update();
   }
 
   stop(message) {
-    if (this.running) {
-      this.running = false;
+    if (this.state === "running") {
+      this.state = "over";
       cancelAnimationFrame(this.animation_id);
       this.game_area.clear();
-      this.game_area.ctx.font = "bold 36px Verdana";
-      this.game_area.ctx.fillStyle = "white";
+      this.game_area.ctx.font = "bold 40px Verdana";
+      this.game_area.ctx.fillStyle = "yellow";
       this.game_area.ctx.textAlign = "center";
       this.game_area.ctx.textBaseline = "middle";
+      const descent =
+        this.game_area.ctx.measureText(message).actualBoundingBoxDescent;
       this.game_area.ctx.fillText(
         message,
         this.game_area.width / 2,
         this.game_area.height / 2,
       );
       this.game_area.ctx.font = "bold italic 18px Verdana";
+      this.game_area.ctx.textBaseline = "top";
       this.game_area.ctx.fillText(
         "Press R to restart",
         this.game_area.width / 2,
-        this.game_area.height / 2 + 10 + 36 / 2,
+        this.game_area.height / 2 + descent + 10,
       );
       document.addEventListener("keydown", this.restart_handler);
     }
   }
 
   pause() {
-    if (this.running) {
-      this.running = !this.running;
+    if (this.state === "running") {
+      this.state = "paused";
       cancelAnimationFrame(this.animation_id);
       this.game_area.ctx.font = "bold 36px Verdana";
       this.game_area.ctx.fillStyle = "white";
@@ -398,8 +438,8 @@ class Game {
         this.game_area.width / 2,
         this.game_area.height / 2,
       );
-    } else {
-      this.running = !this.running;
+    } else if (this.state === "paused") {
+      this.state = "running";
       this.update();
     }
   }
@@ -408,7 +448,7 @@ class Game {
     document.removeEventListener("keydown", this.restart_handler);
     this.ball.pos_x = BALL_START_X;
     this.ball.pos_y = BALL_START_Y;
-    this.ball.speed_x = BALL_SPEED;
+    this.ball.speed_x = Math.random() < 0.5 ? BALL_SPEED : -BALL_SPEED;
     this.ball.speed_y = -BALL_SPEED;
     this.paddle.pos_x = PADDLE_X_OFFSET;
     this.paddle.pos_y = PADDLE_Y_OFFSET;
