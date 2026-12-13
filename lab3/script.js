@@ -1,6 +1,6 @@
 // simboličke konstante (parametri igre)
 
-// dimenzije područja igre (Canvas) u pikselima, fiksne su i ne mijenjaju se s prozorom preglednika
+// dimenzije područja igre (Canvas) u pikselima
 const GAME_AREA_WIDTH = 900;
 const GAME_AREA_HEIGHT = 600;
 
@@ -55,7 +55,7 @@ const BRICK_COLORS = [
   "rgb(255, 255, 153)",
 ];
 
-// klasa Paddle -> palica kojom ugrač upravlja
+// klasa Paddle -> palica kojom igrač upravlja
 
 class Paddle {
   // konstruktor -> sprema položaj, dimenzije i brzinu palice
@@ -75,7 +75,7 @@ class Paddle {
     ctx.fillStyle = "white";
     // boja ruba
     ctx.strokeStyle = "black";
-    // boja sjene (sjaja)
+    // boja sjene
     ctx.shadowColor = "white";
     // jačina zamućenja sjene
     ctx.shadowBlur = 4;
@@ -132,7 +132,7 @@ class Ball {
     ctx.save();
     // pomiče ishodište koordinata u središte loptice
     ctx.translate(this.pos_x, this.pos_y);
-    ctx.fillStyle = "white";
+    ctx.fillStyle = "lightgrey";
     ctx.shadowColor = "white";
     ctx.shadowBlur = 4;
     // kvadrat se crta oko ishodišta (od -radius do +radius po obje osi)
