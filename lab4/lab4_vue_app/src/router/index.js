@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "../views/HomeView.vue";
 import AboutView from "../views/AboutView.vue";
+import MoviesView from "../views/MoviesView.vue";
 import NotFound from "../views/NotFound.vue";
 
 const router = createRouter({
@@ -10,6 +11,11 @@ const router = createRouter({
       path: "/",
       name: "Home",
       component: HomeView,
+    },
+    {
+      path: "/movies",
+      name: "Movies",
+      component: MoviesView,
     },
     {
       path: "/about",

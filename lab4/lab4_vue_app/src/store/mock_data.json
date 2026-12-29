@@ -6,7 +6,8 @@
             "year": 1994,
             "genre": ["Drama"],
             "director": "Frank Darabont",
-            "rating": 9.3
+            "rating": 9.3,
+            "image": "/images/shawshank_redemption.jpg"
         },
         {
             "id": 2,
@@ -14,7 +15,8 @@
             "year": 1972,
             "genre": ["Crime", "Drama"],
             "director": "Francis Ford Coppola",
-            "rating": 9.2
+            "rating": 9.2,
+            "image": "/images/godfather.jpeg"
         },
         {
             "id": 3,
@@ -22,7 +24,8 @@
             "year": 2008,
             "genre": ["Action", "Crime", "Drama"],
             "director": "Christopher Nolan",
-            "rating": 9.0
+            "rating": 9.0,
+            "image": "/images/dark_knight.jpeg"
         },
         {
             "id": 4,
@@ -30,7 +33,8 @@
             "year": 1994,
             "genre": ["Crime", "Drama"],
             "director": "Quentin Tarantino",
-            "rating": 8.9
+            "rating": 8.9,
+            "image": "/images/pulp_fiction.jpeg"
         },
         {
             "id": 5,
@@ -38,7 +42,8 @@
             "year": 1994,
             "genre": ["Drama", "Romance"],
             "director": "Robert Zemeckis",
-            "rating": 8.8
+            "rating": 8.8,
+            "image": "/images/forrest_gump.jpeg"
         },
         {
             "id": 6,
@@ -46,7 +51,8 @@
             "year": 2010,
             "genre": ["Action", "Adventure", "Sci-Fi"],
             "director": "Christopher Nolan",
-            "rating": 8.8
+            "rating": 8.8,
+            "image": "/images/inception.jpeg"
         },
         {
             "id": 7,
@@ -54,7 +60,8 @@
             "year": 1999,
             "genre": ["Drama"],
             "director": "David Fincher",
-            "rating": 8.8
+            "rating": 8.8,
+            "image": "/images/fight_club.jpeg"
         },
         {
             "id": 8,
@@ -62,7 +69,8 @@
             "year": 1999,
             "genre": ["Action", "Sci-Fi"],
             "director": "Lana Wachowski, Lilly Wachowski",
-            "rating": 8.7
+            "rating": 8.7,
+            "image": "/images/matrix.jpeg"
         },
         {
             "id": 9,
@@ -70,7 +78,8 @@
             "year": 1990,
             "genre": ["Biography", "Crime", "Drama"],
             "director": "Martin Scorsese",
-            "rating": 8.7
+            "rating": 8.7,
+            "image": "/images/goodfellas.jpeg"
         },
         {
             "id": 10,
@@ -78,7 +87,8 @@
             "year": 2003,
             "genre": ["Adventure", "Drama", "Fantasy"],
             "director": "Peter Jackson",
-            "rating": 8.9
+            "rating": 8.9,
+            "image": "/images/lotr_return_of_the_king.jpeg"
         }
     ]
 }
