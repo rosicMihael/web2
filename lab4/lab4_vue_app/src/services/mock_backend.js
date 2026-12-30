@@ -1,7 +1,7 @@
-import { movies } from "../store/mock_data.json";
+import { movies } from "../stores/mock_data.json";
 
 // Simulate a backend API with a delay and random errors
-// API consists of the following methods: GET /movies, GET /movies/:id, GET /movies/statistics, POST /movies, PUT /movies/:id, DELETE /movies/:id
+// API consists of the following methods: GET /movies, GET /movies/:id, POST /movies, PUT /movies/:id, DELETE /movies/:id
 
 async function getMovies(filters = {}) {
   const timer = Math.floor(Math.random() * 2000) + 100; // random delay between 100ms and 2s
@@ -44,23 +44,6 @@ async function getMovieById(id) {
   });
   if (Math.random() < 0.2) {
     throw new Error("Failed to fetch a movie with id: " + id + ".");
-  }
-  return response;
-}
-
-async function getStatistics() {
-  const timer = Math.floor(Math.random() * 2000) + 100;
-  const response = await new Promise((resolve) => {
-    setTimeout(() => {
-      const total_movies = movies.length;
-      const all_genres = [
-        ...new Set(movies.flatMap((movie) => movie.genre)),
-      ].sort();
-      resolve({ total_movies, all_genres });
-    }, timer);
-  });
-  if (Math.random() < 0.2) {
-    throw new Error("Failed to fetch statistics.");
   }
   return response;
 }
@@ -120,11 +103,4 @@ async function deleteMovie(id) {
   return response;
 }
 
-export {
-  getMovies,
-  getMovieById,
-  getStatistics,
-  postMovie,
-  putMovie,
-  deleteMovie,
-};
+export { getMovies, getMovieById, postMovie, putMovie, deleteMovie };

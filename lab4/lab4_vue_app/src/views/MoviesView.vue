@@ -1,42 +1,35 @@
-<script setup>
-import { onMounted, ref } from "vue";
+<script>
 import MovieCard from "@/components/MovieCard.vue";
 import MovieNavbar from "@/components/MovieNavbar.vue";
-import { getMovies } from "@/services/mock_backend";
+import { useMovieStore } from "@/stores/movies.js";
+import { mapState, mapActions } from "pinia";
 
-const movies = ref([]);
-const movies_error = ref(null);
+export default {
+  name: "MoviesView",
 
-async function fetchMovies() {
-  try {
-    console.log("Fetching movies...");
+  components: {
+    MovieCard,
+    MovieNavbar,
+  },
 
-    const movies_data = await getMovies();
+  props: {
 
-    movies.value = movies_data;
-    movies_error.value = null;
-  } catch (error) {
-    movies_error.value = error.message;
-  }
-}
+  },
 
-onMounted(async () => {
-  await fetchMovies();
+  computed: {
+    ...mapState(useMovieStore, ["_movies", "movies_error", "loading"]),
+  },
+};
 
-  if (movies_error.value !== null) {
-    console.log("Retrying fetching movies...");
-    await fetchMovies();
-  }
-});
 </script>
 
 <template>
   <MovieNavbar />
-  <section v-if="movies_error === null && movies.length > 0">
-    <MovieCard v-for="movie in movies" :key="movie.id" :movie="movie" />
+  <section v-if="movies_error === null && _movies.length > 0">
+    <MovieCard v-for="movie in _movies" :key="movie.id" :movie="movie" />
   </section>
-  <p v-else-if="movies_error === null">Loading movies...</p>
-  <p v-else-if="movies_error !== null">Error: {{ movies_error }}</p>
+  <section class="loader" v-else-if="loading">Loading movies...</section>
+  <section class="error" v-else-if="movies_error !== null">{{ movies_error }} Retrying...</section>
 </template>
 
 <style scoped>
@@ -49,7 +42,22 @@ section {
   padding-top: 10px;
   padding-bottom: 10px;
   width: 100%;
+  min-height: 100vh;
   background-color: #4F646F;
   box-shadow: inset 0px 0px 10px rgba(0, 0, 0, 0.5);
+}
+
+.loader, .error {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.5rem;
+  color: #DEE7E7;
+  padding: 0;
+  min-height: 94vh;
+}
+
+.error {
+  color: #7b0000;
 }
 </style>

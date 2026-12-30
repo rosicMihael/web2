@@ -21,6 +21,10 @@ export default {
       required: false,
       default: null,
     },
+    loading: {
+      type: Boolean,
+      required: true,
+    },
   },
 };
 </script>
@@ -48,8 +52,8 @@ export default {
         </div>
       </div>
     </div>
-    <p class="loader" v-else-if="statistics_error === null">Loading statistics...</p>
-    <p class="loader" v-else>{{ statistics_error }}</p>
+    <p class="loader" v-else-if="loading">Loading statistics...</p>
+    <p class="error" v-else>{{ statistics_error }} Retrying...</p>
     <Spacer />
     <div class="wrapper">
       <RouterLink to="/movies">Movies</RouterLink>
@@ -143,9 +147,13 @@ nav a {
   }
 }
 
-.loader {
+.loader, .error {
   color: #dee7e7;
   font-size: 1.2rem;
   text-align: center;
+}
+
+.error {
+  color: #7b0000;
 }
 </style>

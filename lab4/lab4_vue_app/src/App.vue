@@ -1,43 +1,51 @@
-<script setup>
-import { onMounted, ref } from "vue";
+<script>
 import Navbar from "@/components/Navbar.vue";
 import { RouterView } from "vue-router";
-import { getStatistics } from "@/services/mock_backend.js";
+import { useMovieStore } from "@/stores/movies.js";
+import { mapState, mapActions } from "pinia";
 
-const total_movies = ref(0);
-const all_genres = ref([]);
-const statistics_error = ref(null);
+export default {
+  name: "App",
 
-async function fetchStatistics() {
-  try {
-    console.log("Fetching statistics...");
+  components: {
+    Navbar,
+    RouterView,
+  },
 
-    const stats = await getStatistics();
+  computed: {
+    ...mapState(useMovieStore, ["getStatistics", "movies_error", "loading"]),
+  },
 
-    total_movies.value = stats.total_movies;
-    all_genres.value = stats.all_genres;
-    statistics_error.value = null;
-  } catch (error) {
-    statistics_error.value = error.message;
-  }
-}
+  methods: {
+    ...mapActions(useMovieStore, [
+      "refreshMovies",
+    ]),
+  },
 
-onMounted(async () => {
-  await fetchStatistics();
+  async created() {
+    await this.refreshMovies();
 
-  if (statistics_error.value !== null) {
-    console.log("Retrying fetching statistics...");
-    await fetchStatistics();
-  }
-});
+    let interval;
+
+    if (this.movies_error !== null) {
+      console.log("Retrying fetching movies...");
+      interval = setInterval(async () => {
+        await this.refreshMovies();
+      }, 3000);
+    } else if(interval !== undefined) {
+      clearInterval(interval);
+    }
+  },
+};
 </script>
 
 <template>
   <aside>
     <Navbar
-      :total_movies="total_movies"
-      :all_genres="all_genres"
-      :statistics_error="statistics_error"
+      :total_movies="getStatistics.total"
+      :all_genres="getStatistics.genres"
+      :statistics_error="movies_error"
+      :loading="loading"
     />
   </aside>
   <main>
