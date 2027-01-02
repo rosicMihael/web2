@@ -18,7 +18,31 @@ export default {
 
 <style scoped>
 .not-found {
-  text-align: center;
-  margin-top: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 85%;
+  position: absolute;
+  top: 0;
+  left: 15%;
+  background-color: #4f646f;
+  color: #dee7e7;
+}
+
+.not-found h1 {
+  font-size: 4rem;
+  margin-bottom: 20px;
+}
+
+.not-found p {
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+
+.not-found a {
+  color: #dee7e7;
+  text-decoration: underline;
 }
 </style>

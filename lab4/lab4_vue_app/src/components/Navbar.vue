@@ -40,7 +40,7 @@ export default {
       <div class="genres">
         <p>All Genres:</p>
         <div class="genre-container">
-          <div class="genre-track">
+          <div class="genre-track" :style="{ '--duration': `${all_genres.length * 2}s` }">
             <span
               v-for="(genre, index) in [...all_genres, ...all_genres]"
               :key="index"
@@ -57,7 +57,7 @@ export default {
     <Spacer />
     <div class="wrapper">
       <RouterLink to="/movies">Movies</RouterLink>
-      <RouterLink to="/about">About</RouterLink>
+      <RouterLink to="/movies/new">Add Movie</RouterLink>
     </div>
   </nav>
 </template>
@@ -84,7 +84,7 @@ nav {
   justify-content: start;
   background-color: #657984;
   height: 100%;
-  gap: 10px;
+  gap: 20px;
 }
 
 nav a {
@@ -95,10 +95,15 @@ nav a {
 .wrapper {
   display: flex;
   gap: 10px;
+  flex-direction: column;
+  font-size: 1.2rem;
+  border: 1px solid black;
+  padding: 10px;
+  border-radius: 5px;
+  width: calc(90% - 20px);
 }
 
 .statistics {
-  margin-top: 20px;
   font-size: 1.2rem;
   display: flex;
   flex-direction: column;
@@ -129,7 +134,7 @@ nav a {
 .genre-track {
   display: flex;
   width: max-content;
-  animation: scroll_genres 16s linear infinite;
+  animation: scroll_genres var(--duration) linear infinite;
 }
 
 .genre {

@@ -1,18 +1,28 @@
 <script>
 export default {
   name: "MovieNavbar",
+  data() {
+    return {
+      search_text: "",
+    };
+  },
+  methods: {
+    handleSearch() {
+      this.$emit("search", this.search_text);
+    },
+  },
 };
 </script>
 
 <template>
-  <nav class="movie-navbar">
-      <input class="search_input" type="text" placeholder="Search movies..." />
-      <button class="search_button"><svg viewBox="0 0 12 13"><g stroke-width="2" stroke="currentColor" fill="none"><path d="M11.29 11.71l-4-4"/><circle cx="5" cy="5" r="4"/></g></svg></button>
+  <nav class="movie_navbar">
+      <input class="search_input" type="text" placeholder="Search movies..." v-model="search_text" @keyup.enter="handleSearch"/>
+      <button class="search_button" @click="handleSearch"><svg viewBox="0 0 12 13"><g stroke-width="2" stroke="currentColor" fill="none"><path d="M11.29 11.71l-4-4"/><circle cx="5" cy="5" r="4"/></g></svg></button>
   </nav>
 </template>
 
 <style scoped>
-.movie-navbar {
+.movie_navbar {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -21,6 +31,7 @@ export default {
   background-color: #3d5059;
   position: fixed;
   top: 0;
+  left: 15%;
   z-index: 1000;
   box-shadow: inset 0px 0px 10px rgba(0, 0, 0, 0.5);
 }

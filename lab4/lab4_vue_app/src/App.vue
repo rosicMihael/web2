@@ -61,10 +61,4 @@ aside {
   top: 0;
   left: 0;
 }
-main {
-  width: 85%;
-  position: absolute;
-  top: 6%;
-  left: 15%;
-}
 </style>

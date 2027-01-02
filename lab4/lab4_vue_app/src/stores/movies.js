@@ -1,5 +1,10 @@
 import { defineStore } from "pinia";
-import { getMovies } from "@/services/mock_backend";
+import {
+  getMovies,
+  deleteMovie,
+  postMovie,
+  putMovie,
+} from "@/services/mock_backend";
 
 export const useMovieStore = defineStore("movies", {
   state: () => ({
@@ -9,7 +14,22 @@ export const useMovieStore = defineStore("movies", {
   }),
 
   getters: {
-    getAllMovies: (state) => state._movies || [],
+    getAllMovies: (state) => {
+      return (search_text = "") => {
+        if (!search_text.trim()) {
+          return state._movies;
+        }
+        const search = search_text.toLowerCase().trim();
+        return state._movies.filter((movie) => {
+          return (
+            movie.title.toLowerCase().includes(search) ||
+            movie.director.toLowerCase().includes(search) ||
+            movie.genre.some((genre) => genre.toLowerCase().includes(search)) ||
+            movie.year.toString().includes(search)
+          );
+        });
+      };
+    },
 
     getStatistics: (state) => {
       const movies = state._movies || [];
@@ -33,12 +53,9 @@ export const useMovieStore = defineStore("movies", {
       if (this._movies.length === 0) {
         this.loading = true;
         this.movies_error = null;
-
         try {
           console.log("Fetching movies...");
-
           const movies_data = await getMovies();
-
           this._movies = movies_data;
         } catch (error) {
           this.movies_error = error.message;
@@ -48,16 +65,48 @@ export const useMovieStore = defineStore("movies", {
       }
     },
 
-    addMovie(movie) {
-      this._movies.push(movie);
+    async addMovie(movie) {
+      this.loading = true;
+      this.movies_error = null;
+      try {
+        console.log("Adding a new movie...");
+        const new_movie = await postMovie(movie);
+        this._movies.push(new_movie);
+      } catch (error) {
+        this.movies_error = error.message;
+      } finally {
+        this.loading = false;
+      }
     },
 
-    deleteMovie(id) {
-      this._movies = this._movies.filter((movie) => movie.id !== id);
+    async deleteMovie(id) {
+      this.loading = true;
+      this.movies_error = null;
+      try {
+        console.log("Deleting a movie...");
+        await deleteMovie(id);
+        this._movies = this._movies.filter((movie) => movie.id !== id);
+      } catch (error) {
+        this.movies_error = error.message;
+      } finally {
+        this.loading = false;
+      }
     },
 
-    updateMovie(movie) {
-      this._movies = this._movies.map((m) => (m.id === movie.id ? movie : m));
+    async updateMovie(movie) {
+      this.loading = true;
+      this.movies_error = null;
+      try {
+        console.log("Updating a movie...");
+        const updated_movie = await putMovie(movie);
+        this._movies = this._movies.map((m) =>
+          m.id === movie.id ? updated_movie : m,
+        );
+      } catch (error) {
+        this.movies_error = error.message;
+      } finally {
+        this.loading = false;
+      }
     },
   },
 });

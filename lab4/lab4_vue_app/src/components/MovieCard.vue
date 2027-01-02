@@ -1,29 +1,57 @@
 <script>
+import { RouterLink } from "vue-router";
 export default {
   name: "MovieCard",
   props: {
-    movie: Object,
+    id: {
+      type: Number,
+      required: true,
+    },
+    title: {
+      type: String,
+      required: true,
+    },
+    year: {
+      type: Number,
+      required: true,
+    },
+    genre: {
+      type: Array,
+      required: true,
+    },
+    image: {
+      type: String,
+      required: true,
+    },
   },
   methods: {
     handleMovieClick() {
-      console.log("Movie card clicked:", this.movie.id);
+      console.log("Movie card clicked:", this.id);
+    }
+  },
+  components: {
+    RouterLink: RouterLink,
+  },
+  computed: {
+    movieLink() {
+      return `/movies/${this.id}`;
     }
   }
 };
 </script>
 
 <template>
-  <div class="movie-card" @click="handleMovieClick()">
-    <img :src="movie.image" :alt="movie.title" />
-    <div class="movie-info">
-      <h3>{{ movie.title }}</h3>
-      <p>{{ movie.year }} | {{ movie.genre.join(", ") }}</p>
+  <RouterLink :to="movieLink" class="movie_card">
+    <img :src="image" :alt="title" />
+    <div class="movie_info">
+      <h3>{{ title }}</h3>
+      <p>{{ year }} | {{ genre.join(", ") }}</p>
     </div>
-  </div>
+  </RouterLink>
 </template>
 
 <style scoped>
-.movie-card {
+.movie_card {
   border: 2px solid #535657;
   border-radius: 12px;
   width: 250px;
@@ -33,26 +61,26 @@ export default {
   cursor: pointer;
 }
 
-.movie-card:hover .movie-info {
+.movie_card:hover .movie-info {
   height: 100%;
 }
 
-.movie-card:hover .movie-info h3 {
+.movie_card:hover .movie-info h3 {
   font-size: 1.4rem;
 }
 
-.movie-card:hover .movie-info p {
+.movie_card:hover .movie-info p {
   font-size: 1.1rem;
 }
 
-.movie-card img {
+.movie_card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: 5px;
 }
 
-.movie-info {
+.movie_info {
   background: linear-gradient(transparent, black);
   position: absolute;
   bottom: 0;
@@ -68,13 +96,13 @@ export default {
   transition: all 0.2s ease-in;
 }
 
-.movie-info h3 {
+.movie_info h3 {
   margin: 0;
   font-size: 1.1rem;
   transition: all 0.1s ease-in;
 }
 
-.movie-info p {
+.movie_info p {
   margin: 5px 0 0;
   font-size: 0.8rem;
   transition: all 0.1s ease-in;

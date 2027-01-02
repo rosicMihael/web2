@@ -3,35 +3,18 @@ import { movies } from "../stores/mock_data.json";
 // Simulate a backend API with a delay and random errors
 // API consists of the following methods: GET /movies, GET /movies/:id, POST /movies, PUT /movies/:id, DELETE /movies/:id
 
-async function getMovies(filters = {}) {
-  const timer = Math.floor(Math.random() * 2000) + 100; // random delay between 100ms and 2s
-  // filter can be: movie title, genre, year, director and any combination of them
-  // if no filters are provided, return all movies
-  const response = await new Promise((resolve) => {
+async function getMovies() {
+  const timer = Math.floor(Math.random() * 2000) + 100;
+  const response = await new Promise((resolve, reject) => {
     setTimeout(() => {
-      let result = [...movies];
-      for (const key in filters) {
-        const value = filters[key];
-        if (key === "genre") {
-          result = result.filter((movie) =>
-            movie.genre.some((genre) =>
-              genre.toLowerCase().includes(value.toLowerCase()),
-            ),
-          );
-        } else if (key === "title" || key === "director") {
-          result = result.filter((movie) =>
-            movie[key].toLowerCase().includes(value.toLowerCase()),
-          );
-        } else {
-          result = result.filter((movie) => movie[key] === value);
-        }
+      if (Math.random() < 0.2) {
+        reject(new Error("Failed to fetch movies."));
+        return;
       }
+      const result = [...movies];
       resolve(result);
     }, timer);
   });
-  if (Math.random() < 0.2) {
-    throw new Error("Failed to fetch movies.");
-  }
   return response;
 }
 
@@ -51,37 +34,52 @@ async function getMovieById(id) {
 async function postMovie(movie) {
   const timer = Math.floor(Math.random() * 2000) + 100;
   const last_id = movies.length > 0 ? Math.max(...movies.map((m) => m.id)) : 1;
-  movie.id = last_id + 1;
-  const response = await new Promise((resolve) => {
+  const response = await new Promise((resolve, reject) => {
     setTimeout(() => {
-      movies.push(movie);
-      resolve(movie);
+      if (Math.random() < 0.2) {
+        reject(new Error("Failed to add a new movie."));
+        return;
+      }
+      const image_url = URL.createObjectURL(movie.image_file);
+      const new_movie = {
+        ...movie,
+        id: last_id + 1,
+        image: image_url,
+      };
+      delete new_movie.image_file;
+      movies.push(new_movie);
+      resolve(new_movie);
     }, timer);
   });
-  if (Math.random() < 0.2) {
-    throw new Error("Failed to post a movie.");
-  }
   return response;
 }
 
-async function putMovie(id, movie) {
+async function putMovie(movie) {
   const timer = Math.floor(Math.random() * 2000) + 100;
-  const index = movies.findIndex((m) => m.id === id);
+  const index = movies.findIndex((m) => m.id === movie.id);
   if (index === -1) {
     throw new Error("Movie not found.");
   }
-  const response = await new Promise((resolve) => {
+  const response = await new Promise((resolve, reject) => {
     setTimeout(() => {
-      movies[index] = {
-        id: id,
+      if (Math.random() < 0.2) {
+        reject(
+          new Error("Failed to update a movie with id: " + movie.id + "."),
+        );
+        return;
+      }
+      const image_url = movie.image_file
+        ? URL.createObjectURL(movie.image_file)
+        : movies[index].image;
+      const updated_movie = {
         ...movie,
+        image: image_url,
       };
-      resolve(movie);
+      delete updated_movie.image_file; // remove the image_file before saving
+      movies[index] = updated_movie;
+      resolve(updated_movie);
     }, timer);
   });
-  if (Math.random() < 0.2) {
-    throw new Error("Failed to update a movie with id: " + id + ".");
-  }
   return response;
 }
 
@@ -91,15 +89,16 @@ async function deleteMovie(id) {
   if (index === -1) {
     throw new Error("Movie not found.");
   }
-  const response = await new Promise((resolve) => {
+  const response = await new Promise((resolve, reject) => {
     setTimeout(() => {
+      if (Math.random() < 0.2) {
+        reject(new Error("Failed to delete a movie with id: " + id + "."));
+        return;
+      }
       movies.splice(index, 1);
       resolve();
     }, timer);
   });
-  if (Math.random() < 0.2) {
-    throw new Error("Failed to delete a movie with id: " + id + ".");
-  }
   return response;
 }
 
